@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ごんぎつね｜三観点 成績帳</title>
+  <meta name="description" content="ごんぎつねの回答を三観点で整理する、先生向けのローカル成績評価アプリ">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="成績帳の先頭へ">
+        <span class="brand-mark">ご</span>
+        <span><small>国語・学習評価</small><strong>三観点 成績帳</strong></span>
+      </a>
+      <div class="header-actions">
+        <button class="button ghost" id="printButton">印刷</button>
+        <button class="button ghost" id="exportButton">CSV出力</button>
+        <button class="button primary" id="importButton">＋ 回答を読み込む</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">ごんぎつね・三の場面</p>
+          <h1>点数の向こうにある、<br><em>学びの姿</em>を見つける。</h1>
+          <p>小テストの回答を観点別に整理し、先生の見取りと合わせて成績をつけるためのMVPです。</p>
+        </div>
+        <div class="fox-card" aria-hidden="true">
+          <span class="ear left"></span><span class="ear right"></span>
+          <span class="face"><i></i><b></b></span>
+          <p>5つの回答を<br>整理しました</p>
+        </div>
+      </section>
+
+      <section class="stats" aria-label="集計">
+        <article><span>登録</span><strong id="totalCount">5</strong><small>件の回答</small></article>
+        <article><span>平均点</span><strong id="averageScore">76</strong><small>100点換算</small></article>
+        <article><span>A評価</span><strong id="aCount">3</strong><small>知識・技能</small></article>
+        <article class="warning-stat"><span>入力確認</span><strong id="warningCount">2</strong><small>名前・学年組</small></article>
+      </section>
+
+      <section class="guide-card">
+        <div>
+          <p class="eyebrow">評価の見方</p>
+          <h2>三観点の評価基準</h2>
+        </div>
+        <div class="guide-grid">
+          <article><span class="dot green"></span><div><strong>知識・技能</strong><p>問1〜2：2問正解＝A、1問＝B、0問＝C</p></div></article>
+          <article><span class="dot coral"></span><div><strong>思考・判断・表現</strong><p>問3〜5：3問正解＝A、2問＝B、0〜1問＝C</p></div></article>
+          <article><span class="dot gold"></span><div><strong>主体的に取り組む態度</strong><p>授業中の観察や振り返りをもとに先生が入力</p></div></article>
+        </div>
+        <p class="notice">大切：小テストの得点だけで「主体的に取り組む態度」を決めません。初期値は「要観察」です。</p>
+      </section>
+
+      <section class="gradebook">
+        <div class="section-head">
+          <div><p class="eyebrow">評価一覧</p><h2>児童・生徒の回答</h2></div>
+          <div class="tools">
+            <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="名前・学年組で検索" aria-label="名前・学年組で検索"></label>
+            <select id="gradeFilter" aria-label="評価で絞り込む"><option value="all">すべての評価</option><option value="A">Aを含む</option><option value="B">Bを含む</option><option value="C">Cを含む</option><option value="pending">態度が要観察</option><option value="warning">入力要確認</option></select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>児童・生徒</th><th>得点</th><th>知識・技能</th><th>思考・判断・表現</th><th>主体的な態度</th><th>総合</th><th><span class="sr-only">詳細</span></th></tr></thead>
+            <tbody id="gradeRows"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="emptyState" hidden>条件に合う回答がありません。</div>
+        <footer class="table-footer"><span id="shownCount">5件を表示</span><button class="text-button" id="resetButton">評価の手入力をリセット</button></footer>
+      </section>
+    </main>
+    <footer class="page-footer"><strong>三観点 成績帳</strong><span>データはこの端末のブラウザ内だけに保存されます。</span></footer>
+  </div>
+
+  <dialog id="detailDialog" class="dialog detail-dialog">
+    <form method="dialog"><button class="close" aria-label="閉じる">×</button></form>
+    <div id="detailContent"></div>
+  </dialog>
+
+  <dialog id="importDialog" class="dialog import-dialog">
+    <form method="dialog"><button class="close" aria-label="閉じる">×</button></form>
+    <p class="eyebrow">回答データ</p><h2>回答を読み込む</h2>
+    <p class="dialog-lead">GoogleフォームからダウンロードしたCSV/TSVを選ぶか、表全体を貼り付けてください。現在の一覧と入れ替わります。</p>
+    <label class="file-drop">ファイルを選ぶ<input id="fileInput" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values"></label>
+    <div class="or"><span>または</span></div>
+    <label class="paste-label">表を貼り付け<textarea id="pasteInput" rows="7" placeholder="タイムスタンプ&#9;スコア&#9;名前&#9;学年・組…"></textarea></label>
+    <p class="error-message" id="importError" role="alert"></p>
+    <div class="dialog-actions"><button class="button ghost" id="restoreSample" type="button">見本データに戻す</button><button class="button primary" id="applyImport" type="button">このデータを使う</button></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
